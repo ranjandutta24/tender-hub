@@ -1,0 +1,149 @@
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">T</span>
+    <div>
+      <h1>TenderHub</h1>
+      <p>Live government tenders from CPPP, GeM, West Bengal and IREPS in one list</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <label class="switch" title="Use sample data instead of contacting the portals">
+      <input type="checkbox" [checked]="svc.demo()" (change)="svc.setDemo($any($event.target).checked)" />
+      <span>Sample data</span>
+    </label>
+    <button class="btn primary" (click)="svc.load(true)" [disabled]="svc.loading()">
+      <span class="spin" [class.on]="svc.loading()">↻</span>
+      {{ svc.loading() ? 'Fetching…' : 'Refresh' }}
+    </button>
+  </div>
+</header>
+
+@if (svc.demo()) {
+  <div class="banner demo">Showing <b>sample data</b> — these are not real tenders. Turn off “Sample data” to fetch live listings.</div>
+}
+@if (svc.error(); as err) {
+  <div class="banner error">{{ err }}</div>
+}
+
+<main>
+  <section class="stats">
+    <div class="stat"><span class="num">{{ stats().total }}</span><span class="lbl">Open tenders</span></div>
+    <div class="stat warn"><span class="num">{{ stats().closing48 }}</span><span class="lbl">Closing within 48 h</span></div>
+    <div class="stat"><span class="num">{{ stats().publishedToday }}</span><span class="lbl">Published today</span></div>
+    <div class="stat"><span class="num">{{ stats().liveSources }}/{{ svc.sources().length }}</span><span class="lbl">Portals responding</span></div>
+  </section>
+
+  <section class="sources" aria-label="Portals">
+    @for (s of svc.sources(); track s.id) {
+      <div class="source" [class.selected]="activeSources().has(s.id)" [class.dim]="activeSources().size && !activeSources().has(s.id)"
+           [style.--c]="s.color">
+        <button class="source-main" (click)="toggleSource(s.id)" [attr.aria-pressed]="activeSources().has(s.id)"
+                [disabled]="s.status === 'link-only' || s.status === 'error'">
+          <span class="source-name">{{ s.name }}</span>
+          <span class="source-scope">{{ s.scope }}</span>
+          <span class="source-count">{{ openCount().get(s.id) ?? 0 }}</span>
+        </button>
+        <div class="source-foot">
+          <span class="status" [attr.data-s]="s.status">{{ statusLabel(s) }}</span>
+          <a [href]="s.searchUrl" target="_blank" rel="noopener">Open portal ↗</a>
+        </div>
+        @if (s.error) { <p class="source-err" [title]="s.error">{{ s.error }}</p> }
+      </div>
+    } @empty {
+      @if (svc.loading()) { @for (i of [1,2,3,4,5]; track i) { <div class="source skeleton"></div> } }
+    }
+  </section>
+
+  <section class="toolbar">
+    <div class="search">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" placeholder="Search title, organisation, ref no., tender ID…  e.g. “road kolkata”"
+             [value]="query()" (input)="setQuery($any($event.target).value)" />
+    </div>
+    <select [value]="windowDays()" (change)="setWindow($any($event.target).value)" aria-label="Closing within">
+      <option value="all">Any closing date</option>
+      <option value="1">Closing in 24 h</option>
+      <option value="3">Closing in 3 days</option>
+      <option value="7">Closing in 7 days</option>
+      <option value="30">Closing in 30 days</option>
+    </select>
+    <select [value]="sort()" (change)="setSort($any($event.target).value)" aria-label="Sort">
+      <option value="closing">Closing soonest</option>
+      <option value="published">Newest published</option>
+      <option value="title">Title A–Z</option>
+    </select>
+    <button class="btn" [class.toggled]="savedOnly()" (click)="savedOnly.set(!savedOnly()); limit.set(40)">
+      ★ Saved ({{ svc.saved().size }})
+    </button>
+  </section>
+
+  <div class="result-meta">
+    <span>{{ filtered().length }} tender{{ filtered().length === 1 ? '' : 's' }}
+      @if (activeSources().size || query() || windowDays() !== 'all' || savedOnly()) {
+        · <button class="linkish" (click)="resetFilters()">clear filters</button>
+      }
+    </span>
+    @if (svc.data(); as d) { <span>Updated {{ d.generatedAt | date: 'd MMM, h:mm a' }}</span> }
+  </div>
+
+  <section class="list">
+    @for (t of visible(); track t.uid) {
+      @let left = timeLeft(t);
+      @let s = src(t);
+      <article class="tender" [style.--c]="s?.color">
+        <div class="t-main">
+          <div class="t-tags">
+            <span class="tag src">{{ s?.name ?? t.source }}</span>
+            @if (t.category) { <span class="tag">{{ t.category }}</span> }
+            @if (t.hasCorrigendum) { <span class="tag corr">Corrigendum</span> }
+            @if (t.quantity) { <span class="tag">Qty {{ t.quantity }}</span> }
+          </div>
+          <h2><a [href]="link(t)" target="_blank" rel="noopener">{{ t.title }}</a></h2>
+          <p class="org">{{ t.org || '—' }}</p>
+          <p class="ids">
+            @if (t.refNo && t.refNo !== t.tenderId) { <span>Ref: {{ t.refNo }}</span> }
+            @if (t.tenderId) {
+              <button class="id" (click)="copy(t.tenderId)" title="Copy tender ID">
+                {{ copied() === t.tenderId ? 'Copied ✓' : t.tenderId }}
+              </button>
+            }
+          </p>
+        </div>
+        <div class="t-dates">
+          <span class="left" [attr.data-l]="left.level">{{ left.label }}</span>
+          <dl>
+            <dt>Closes</dt><dd>{{ t.closingAt ? (t.closingAt | date: 'd MMM y, h:mm a' : '+0530') : '—' }}</dd>
+            @if (t.openingAt) { <dt>Opens</dt><dd>{{ t.openingAt | date: 'd MMM y, h:mm a' : '+0530' }}</dd> }
+            <dt>Published</dt><dd>{{ t.publishedAt ? (t.publishedAt | date: 'd MMM y' : '+0530') : '—' }}</dd>
+          </dl>
+        </div>
+        <div class="t-actions">
+          <button class="star" [class.on]="svc.saved().has(t.uid)" (click)="svc.toggleSaved(t.uid)"
+                  [attr.aria-label]="svc.saved().has(t.uid) ? 'Remove from saved' : 'Save tender'">★</button>
+          <a class="btn small" [href]="link(t)" target="_blank" rel="noopener">View ↗</a>
+        </div>
+      </article>
+    } @empty {
+      @if (svc.loading()) {
+        @for (i of [1,2,3,4,5,6]; track i) { <div class="tender skeleton"></div> }
+      } @else {
+        <div class="empty">
+          <h3>No tenders match</h3>
+          <p>
+            @if (svc.tenders().length) { Try clearing the filters or widening the closing window. }
+            @else { None of the portals returned tenders. Check the portal status cards above, or switch on “Sample data” to try the interface. }
+          </p>
+        </div>
+      }
+    }
+  </section>
+
+  @if (filtered().length > visible().length) {
+    <div class="more"><button class="btn" (click)="limit.set(limit() + 40)">Show more ({{ filtered().length - visible().length }} left)</button></div>
+  }
+
+  <footer>
+    Listings are read from each portal's public pages. Always confirm details and download documents on the official portal before bidding.
+    GePNIC (WB / eProcure) row links are session-based — if one expires, search the tender ID on that portal.
+  </footer>
+</main>

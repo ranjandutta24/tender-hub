@@ -1,0 +1,113 @@
+{
+  "_comment": "Set enabled:true to add more NIC GePNIC portals \u2014 they all share the same page layout. maxPages caps how much is read per refresh.",
+  "cacheMinutes": 15,
+  "sources": [
+    {
+      "id": "cppp",
+      "type": "cppp",
+      "enabled": true,
+      "name": "CPPP",
+      "fullName": "Central Public Procurement Portal",
+      "scope": "Central Govt / PSUs",
+      "color": "#2f6fdb",
+      "home": "https://eprocure.gov.in/cppp/",
+      "listUrl": "https://eprocure.gov.in/cppp/latestactivetendersnew/cpppdata",
+      "maxPages": 5
+    },
+    {
+      "id": "eproc",
+      "type": "gepnic",
+      "enabled": true,
+      "name": "eProcure (CPPP-NIC)",
+      "fullName": "Central Govt e-Procurement (GePNIC)",
+      "scope": "Central Ministries",
+      "color": "#5b5fc7",
+      "home": "https://eprocure.gov.in/eprocure/app",
+      "appUrl": "https://eprocure.gov.in/eprocure/app",
+      "maxPages": 5
+    },
+    {
+      "id": "gem",
+      "type": "gem",
+      "enabled": true,
+      "name": "GeM",
+      "fullName": "Government e-Marketplace",
+      "scope": "Products, Services, RA",
+      "color": "#e07b00",
+      "home": "https://bidplus.gem.gov.in/all-bids",
+      "host": "https://bidplus.gem.gov.in",
+      "maxPages": 30
+    },
+    {
+      "id": "wb",
+      "type": "gepnic",
+      "enabled": true,
+      "name": "WB Tenders",
+      "fullName": "West Bengal e-Procurement",
+      "scope": "West Bengal Govt",
+      "color": "#11865b",
+      "home": "https://wbtenders.gov.in/nicgep/app",
+      "appUrl": "https://wbtenders.gov.in/nicgep/app",
+      "maxPages": 5
+    },
+    {
+      "id": "ireps",
+      "type": "ireps",
+      "enabled": true,
+      "name": "IREPS",
+      "fullName": "Indian Railways E-Procurement",
+      "scope": "Railway works & stores",
+      "color": "#b3261e",
+      "home": "https://www.ireps.gov.in/",
+      "searchUrl": "https://www.ireps.gov.in/epsn/anonymSearch.do"
+    },
+    {
+      "id": "odisha",
+      "type": "gepnic",
+      "enabled": false,
+      "name": "Odisha Tenders",
+      "fullName": "Odisha e-Procurement",
+      "scope": "Odisha Govt",
+      "color": "#7a4fb3",
+      "home": "https://tendersodisha.gov.in/nicgep/app",
+      "appUrl": "https://tendersodisha.gov.in/nicgep/app",
+      "maxPages": 5
+    },
+    {
+      "id": "jharkhand",
+      "type": "gepnic",
+      "enabled": false,
+      "name": "Jharkhand Tenders",
+      "fullName": "Jharkhand e-Procurement",
+      "scope": "Jharkhand Govt",
+      "color": "#8a6d00",
+      "home": "https://jharkhandtenders.gov.in/nicgep/app",
+      "appUrl": "https://jharkhandtenders.gov.in/nicgep/app",
+      "maxPages": 5
+    },
+    {
+      "id": "defproc",
+      "type": "gepnic",
+      "enabled": false,
+      "name": "Defence eProc",
+      "fullName": "Defence e-Procurement",
+      "scope": "MoD",
+      "color": "#3d5a40",
+      "home": "https://defproc.gov.in/nicgep/app",
+      "appUrl": "https://defproc.gov.in/nicgep/app",
+      "maxPages": 5
+    },
+    {
+      "id": "coalindia",
+      "type": "gepnic",
+      "enabled": false,
+      "name": "Coal India",
+      "fullName": "Coal India e-Procurement",
+      "scope": "CIL & subsidiaries",
+      "color": "#444",
+      "home": "https://coalindiatenders.nic.in/nicgep/app",
+      "appUrl": "https://coalindiatenders.nic.in/nicgep/app",
+      "maxPages": 5
+    }
+  ]
+}
