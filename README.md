@@ -17,9 +17,12 @@ in the spirit of TenderTiger.
 
 ```bash
 npm install
-npm run api        # terminal 1: aggregator API on http://localhost:4400
-npm start          # terminal 2: Angular dev server on http://localhost:4200 (proxies /api)
+npm start          # starts the API (:4400) AND the Angular dev server (:4200)
+npm run start:lan  # same, but reachable from other devices, e.g. http://192.168.x.x:4200
 ```
+
+`npm start` runs both processes. If you'd rather run them separately: `npm run api` and `npm run ui`.
+A **500 on /api/tenders** in the browser means the API on port 4400 isn't running.
 
 Single-process alternative: `npm run serve:all` builds the UI and serves UI + API on http://localhost:4400.
 

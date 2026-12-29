@@ -28,10 +28,12 @@ export class TenderService {
     try {
       this.data.set(await firstValueFrom(this.http.get<TenderResponse>(`/api/tenders?${q}`)));
     } catch (e: any) {
+      // The dev-server proxy answers 500/502/504 (with no JSON body) when the API isn't running.
+      const apiDown = [0, 500, 502, 503, 504].includes(e?.status) && !e?.error?.error;
       this.error.set(
-        e?.status === 0 || e?.status === 504 || e?.status === 502
-          ? 'Cannot reach the Tender Hub API. Start it with "npm run api" (port 4400).'
-          : e?.message || 'Failed to load tenders',
+        apiDown
+          ? 'Cannot reach the Tender Hub API on port 4400. Stop and run "npm start" (it starts the API and the UI together), or run "npm run api" in a second terminal.'
+          : e?.error?.error || e?.message || 'Failed to load tenders',
       );
     } finally {
       this.loading.set(false);
